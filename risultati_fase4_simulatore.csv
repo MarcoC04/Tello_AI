@@ -1,0 +1,7 @@
+modo,prova,fps,mediana_ms,peggiore5_ms,cpu_percento
+simulatore,segue la persona,19.9,20,23,24
+simulatore,segue la persona + LLM,10.8,38,51,52
+simulatore,cerca un oggetto,18.7,32,45,37
+simulatore,cerca un oggetto + LLM,11.5,61,83,64
+simulatore,LLM (secondi),,6.1,9.1,
+simulatore,ESC (ms),,6,10,

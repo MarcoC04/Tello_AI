@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Come funziona il programma del drone</title>
+<style>
+:root{--bg:#f6f7f4;--carta:#fff;--testo:#1d2522;--tenue:#5c6762;--linea:#c9d0cb;--ordini:#1f5fa8;--occhi:#23754a;--stop:#b3261e;--drone:#7a4b00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--testo);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:40px 24px 64px}h1{font-size:32px;line-height:1.2;margin:0 0 8px}h2{font-size:22px;margin:48px 0 6px}
+p{max-width:70ch;margin:6px 0 16px}.tenue{color:var(--tenue)}code{font:13px Consolas,monospace;color:var(--tenue)}
+.cor{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.col{display:flex;flex-direction:column}.col>h3{margin:0 0 10px;font-size:17px;color:var(--c)}
+.b{background:var(--carta);border:1.5px solid var(--c,var(--linea));border-radius:8px;padding:10px 14px}
+.b b{display:block}.b span{display:block;font-size:14px;color:var(--tenue)}.b .t{float:right;font-size:13px;font-weight:600;color:var(--c)}
+.g{height:26px;width:2px;background:var(--c);margin-left:28px;position:relative}.g:after{content:"";position:absolute;bottom:0;left:-4px;border:5px solid transparent;border-top:8px solid var(--c);border-bottom:0}
+.no{font-size:14px;margin:6px 0 0;color:var(--stop)}
+.ord{--c:var(--ordini)}.occ{--c:var(--occhi)}.sto{--c:var(--stop)}.dro{--c:var(--drone)}
+.largo{margin-top:26px}.fila{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+table{border-collapse:collapse;width:100%;background:var(--carta)}td,th{border:1px solid var(--linea);padding:8px 12px;text-align:left;vertical-align:top;font-size:15px}th{background:#e9ede9}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media(max-width:760px){.cor,.fila{grid-template-columns:1fr}td:first-child{white-space:normal}}
+</style></head><body><main>
+<h1>Come funziona il programma del drone</h1>
+<p>Due lavori procedono insieme, con ritmi molto diversi. L'LLM decide <b>che cosa</b> fare, in pochi secondi. La visione decide <b>come muoversi</b>, a ogni immagine. Un terzo lavoro, l'emergenza, può fermare tutti e due.</p>
+
+<h2>1. Lo schema generale</h2>
+<div class="cor">
+<div class="col ord"><h3>Gli ordini: una volta per frase</h3>
+<div class="b"><b>Scrivi, o parli tenendo CTRL destro</b><span>La voce diventa testo con faster-whisper.</span><code>voce.py</code> <span class="t">voce: 2 s</span></div><div class="g"></div>
+<div class="b"><b>È una parola di stop?</b><span>«fermati», «stop», «basta»…</span><div class="no">Sì → il drone si ferma subito, senza LLM</div><code>assistente.py</code></div><div class="g"></div>
+<div class="b"><span class="t">2–10 s</span><b>L'LLM traduce la frase</b><span>qwen3:4b scrive quali funzioni chiamare e con quali numeri. Non vede le immagini e non tocca il drone.</span><code>cervello.py</code></div><div class="g"></div>
+<div class="b"><b>Controllo 1: la richiesta ha senso?</b><span>La funzione esiste? I numeri sono nei limiti?</span><div class="no">No → non si esegue niente, nemmeno le altre azioni</div><code>azioni.py: controlla</code></div><div class="g"></div>
+<div class="b"><b>Controllo 2: si può fare adesso?</b><span>È in volo? Resta entro 3 m dal decollo e 2 m di quota (stimati)?</span><div class="no">No → si ferma qui, il resto è annullato</div><code>azioni.py: controlla_situazione</code></div><div class="g"></div>
+<div class="b"><b>Esecuzione, un'azione alla volta</b><span>decolla, atterra, ruota, muovi: comanda direttamente il drone.<br>cerca, segui: chiede aiuto agli occhi →</span><code>azioni.py: Esecutore</code></div></div>
+
+<div class="col occ"><h3>Gli occhi: fino a 30 volte al secondo</h3>
+<div class="b"><b>Webcam</b><span>Conserva solo l'ultima immagine. Quelle vecchie si buttano: niente code, niente ritardo.</span><code>camera.py</code></div><div class="g"></div>
+<div class="b"><span class="t">16 o 28 ms</span><b>YOLO: che cosa c'è e dove</b><span>Modello <b style="display:inline">nano</b> per le persone. Modello <b style="display:inline">small</b> mentre cerchi o segui un oggetto. Restituisce riquadri con nome e sicurezza.</span><code>rilevatore.py</code></div><div class="g"></div>
+<div class="b"><b>ByteTrack: è lo stesso di prima?</b><span>Prevede dove sarà ogni riquadro, lo abbina a quelli nuovi e gli conserva il numero.</span><code>tracciatore.py</code></div><div class="g"></div>
+<div class="b"><b>Che cosa mi è stato chiesto?</b><span><b style="display:inline">Niente:</b> mostro solo i riquadri.<br><b style="display:inline">Cerca:</b> trovato se appare in 3 delle ultime 5 immagini.<br><b style="display:inline">Segui:</b> continuo qui sotto.</span><code>occhi.py</code></div><div class="g"></div>
+<div class="b"><b>Solo per le persone: è ancora lei? Dove va?</b><span>Una rete confronta l'aspetto con le immagini recenti del bersaglio. Un'altra prevede il movimento dei prossimi 2 secondi.</span><div class="no">Sparita → il drone gira a cercarla, senza spostarsi, per 20 s al massimo</div><code>aspetto.py, previsore.py</code></div><div class="g"></div>
+<div class="b"><b>PID: dall'errore al comando</b><span>Il bersaglio è a destra? Ruota a destra. È in alto? Sali. Una persona si è allontanata? Avanza. Agli oggetti il drone non si avvicina.</span><div class="no">Oggetto sparito → tutti i comandi a zero</div><code>controllo.py</code></div></div>
+</div>
+
+<div class="largo b dro"><b>Il drone</b><span>Tutti i comandi passano da qui. Il drone li accetta solo con un permesso valido, li riduce ai limiti massimi e li fa scadere dopo mezzo secondo se nessuno li rinnova. Con una sola impostazione può essere «finto» (stampa i comandi), «simulatore» (vola in una stanza virtuale) o «tello» (il drone vero). Le immagini arrivano di conseguenza dalla webcam, dalla stanza virtuale o dalla telecamera del drone.</span><code>drone.py</code></div>
+<div class="largo b sto"><b>Emergenza: ESC ferma, F9 atterra, F12 per 1 secondo spegne i motori</b><span>Controlla la tastiera circa 100 volte al secondo, per conto suo. Non aspetta né LLM né YOLO. Quando scatta annulla tutti i permessi: anche una risposta dell'LLM arrivata dopo non può far ripartire il drone.</span><code>emergenza.py</code></div>
+
+<h2>2. Un esempio: «cerca il telefono e seguilo»</h2>
+<p class="tenue">Drone già in volo. I tempi sono indicativi, misurati su questo portatile.</p>
+<table><tr><th>Quando</th><th>Che cosa succede</th></tr>
+<tr><td>0 s</td><td>Rilasci CTRL destro. Whisper trascrive la frase.</td></tr>
+<tr><td>2 s</td><td>Non contiene parole di stop: passa all'LLM.</td></tr>
+<tr><td>circa 9 s</td><td>L'LLM risponde: <code>cerca_oggetto(telefono)</code>, poi <code>segui_oggetto(telefono)</code>. Il codice controlla: funzioni valide, YOLO conosce «telefono» (classe 67), il drone è in volo.</td></tr>
+<tr><td>da 9 s</td><td>Gli occhi passano al modello small. Il drone ruota lentamente, 15 gradi al secondo, per un giro al massimo (24 s).</td></tr>
+<tr><td>trovato</td><td>Telefono visto in 3 immagini su 5: la rotazione si ferma. ByteTrack gli dà un numero.</td></tr>
+<tr><td>poi, senza LLM</td><td>A ogni immagine: YOLO → ByteTrack → PID → comando. Continua finché premi ESC, dici «fermati», dai un altro ordine o il telefono sparisce per 2 secondi.</td></tr></table>
+
+<h2>3. Chi fa che cosa</h2>
+<table><tr><th>Pezzo</th><th>Domanda a cui risponde</th><th>Che cosa non sa fare</th></tr>
+<tr><td>Whisper</td><td>Che parole hai detto?</td><td>Capirne il significato</td></tr>
+<tr><td>LLM</td><td>Quali funzioni vuoi, e con quali numeri?</td><td>Vedere, o reagire in fretta</td></tr>
+<tr><td>YOLO</td><td>Quali oggetti ci sono in questa immagine?</td><td>Ricordare l'immagine precedente. Conosce solo 80 tipi di oggetti</td></tr>
+<tr><td>ByteTrack</td><td>Questo è lo stesso di prima?</td><td>Riconoscere un volto: usa solo posizione e movimento</td></tr>
+<tr><td>Rete dell'aspetto</td><td>È la stessa persona, anche se ha cambiato numero?</td><td>Distinguere due persone vestite uguali: guarda i vestiti, non il volto</td></tr>
+<tr><td>Rete che prevede</td><td>Dove sarà la persona tra poco?</td><td>Indovinare un cambio di idea. Oltre 2 secondi non è affidabile</td></tr>
+<tr><td>PID</td><td>Quanto devo muovermi per centrarlo?</td><td>Evitare gli ostacoli</td></tr></table>
+</main></body></html>

@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+runs/
+
+# Si scaricano o si ricreano con prepara_modelli.py, prepara_voce.py e addestra_aspetto.py
+modelli/*
+!modelli/aspetto.onnx
+!modelli/previsore.npz
+
+# Servono solo per ricostruire le stanze 3D: vedi terze_parti/LEGGIMI.md
+strumenti/
+grafica/sorgenti/
+# Copie veloci, le ricrea il programma al primo avvio
+convertiti/

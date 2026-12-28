@@ -1,0 +1,7 @@
+modo,prova,fps,mediana_ms,peggiore5_ms,cpu_percento
+tello,segue la persona,30.0,18,20,26
+tello,segue la persona + LLM,27.2,43,71,66
+tello,cerca un oggetto,30.0,31,39,45
+tello,cerca un oggetto + LLM,17.2,78,103,74
+tello,LLM (secondi),,6.5,9.5,
+tello,ESC (ms),,6,9,

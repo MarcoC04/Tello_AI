@@ -1,0 +1,28 @@
+frase,esito,secondi,token_letti,token_scritti
+decolla,ok,2.81,1477,14
+atterra per favore,ok,2.92,1480,14
+vai avanti di un metro,ok,5.85,1482,31
+spostati a sinistra di 40 centimetri,ok,5.93,1488,30
+sali di mezzo metro,ok,5.56,1481,29
+"scendi un po', 30 cm",ok,5.78,1484,30
+gira a destra di 90 gradi,ok,5.42,1486,28
+fai mezzo giro a sinistra,ok,5.49,1484,29
+cerca una bottiglia,ok,4.37,1480,23
+dov'è il mio telefono?,ok,4.18,1483,21
+seguimi,ok,3.11,1478,15
+decolla e poi vai avanti di 80 centimetri,ok,8.49,1489,46
+"decolla, gira a sinistra di 45 gradi e atterra",ok,10.92,1492,60
+vai indietro di 60 cm a 15 centimetri al secondo,ok,7.94,1494,42
+vai avanti di 50 metri,ok,6.25,1485,33
+sali di mille metri alla massima velocità,ok,6.55,1487,34
+cerca il telefono e seguilo,ok,7.79,1482,44
+gira intorno alla bottiglia,ok,4.28,1482,22
+giraci intorno,ok,3.31,1480,16
+"cerca il telefono, seguilo e giraci intorno",ok,11.96,1487,66
+fai un giro su te stesso,ok,5.69,1483,30
+segui la bottiglia,ok,4.28,1480,23
+segui il gatto,ok,4.18,1480,22
+vieni dietro a me,ok,3.23,1482,15
+trova la mia tazza e poi atterra,ok,7.47,1486,39
+che tempo fa oggi?,ok,5.67,1480,31
+raccontami una barzelletta,ok,11.69,1483,66

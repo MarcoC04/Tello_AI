@@ -1,0 +1,38 @@
+{
+  "maglia_rossa": {
+    "durata_cammina": 1.5667,
+    "passo": 69.4,
+    "durata_fermo": 11.6667,
+    "altezza": 183.1
+  },
+  "maglione_beige": {
+    "durata_cammina": 1.5667,
+    "passo": 69.4,
+    "durata_fermo": 11.6667,
+    "altezza": 182.2
+  },
+  "camicia_rosa": {
+    "durata_cammina": 1.4,
+    "passo": 92.2,
+    "durata_fermo": 15.5333,
+    "altezza": 173.9
+  },
+  "felpa_scura": {
+    "durata_cammina": 1.5667,
+    "passo": 69.4,
+    "durata_fermo": 11.6667,
+    "altezza": 186.8
+  },
+  "giacca_jeans": {
+    "durata_cammina": 1.5667,
+    "passo": 69.4,
+    "durata_fermo": 11.6667,
+    "altezza": 180.6
+  },
+  "maglia_viola": {
+    "durata_cammina": 1.4,
+    "passo": 92.2,
+    "durata_fermo": 15.5333,
+    "altezza": 173.9
+  }
+}
